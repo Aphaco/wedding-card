@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
-import Hero from "../public/photos/Hero.jpeg"
-import Gallery from "../public/photos/Gal.jpeg"
 
 /* =====================================================================
    1. CONTENT: everything on the page lives here
@@ -19,10 +17,21 @@ const INVITE = {
   groomFamilies: ["SOROGO"],
   inviteLine: "cordially invite you to celebrate the union of their children,",
 
-  dateRange: "23 & 24 January 2027",
-  countdownTo: "2027-01-23T00:00:00", // counts down to the first celebration
+  dateRange: "22, 23 & 24 January 2027",
+  countdownTo: "2027-01-22T00:00:00", // counts down to the first celebration (Friday)
 
   events: [
+    {
+      id: "salele",
+      title: "Sàlẹ̀lẹ̀",
+      local: "",
+      day: "Friday",
+      date: "22 January 2027",
+      venue: "Grandmother's residence",
+      area: "Abavana, Newtown",
+      times: [],
+      cal: [{ name: "Sàlẹ̀lẹ̀", start: "2027-01-22T00:00:00", allDay: true }],
+    },
     {
       id: "engagement",
       title: "Yoruba Traditional Engagement",
@@ -71,18 +80,31 @@ const INVITE = {
   music: "", // e.g. "/music/our-song.mp3" (file goes in /public/music). Leave empty for none.
 };
 
-// Couple photos only. Put images in /public/photos and list them here, e.g. "/photos/hero.jpg".
-// Anything left empty shows a tidy placeholder.
+/* Your two photos live in /public/photos. They are referenced by URL, so no imports are needed.
+   The "Focus" values choose which part of the photo stays in view when it is cropped:
+   "center 20%" = keep the upper part (faces), "center center" = middle, "center 80%" = lower part. */
+const photo = (file) => `${import.meta.env.BASE_URL}photos/${file}`;
 const PHOTOS = {
-  hero: [Hero],
-  couple: ["", ""],
-  gallery: ["", ""],
-  closing: "",
+  hero: photo("Hero.jpeg"), //        hero page
+  heroFocus: "center 25%",
+  couple: photo("Gal.jpeg"), //       arched portrait beside the welcome message
+  coupleFocus: "center 30%",
+  closing: photo("Hero.jpeg"), //     round portrait at the very end (a tighter crop of the hero photo)
+  closingFocus: "center 22%",
+  dressBackdrop: photo("Gal.jpeg"), // soft blurred texture behind the dress code
 };
 /* ===================================================================== */
 
 const COUPLE_ALT = `${INVITE.bride} and ${INVITE.groom}`;
 const mapsLink = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const waNumber = (phone) => {
+  const d = phone.replace(/\D/g, "");
+  return d.startsWith("0") ? "233" + d.slice(1) : d; // Ghana numbers: 055… becomes 23355…
+};
+const waLink = (c) =>
+  `https://wa.me/${waNumber(c.phone)}?text=${encodeURIComponent(
+    `Hello ${c.name}, I'm replying to the invitation to the wedding of ${INVITE.bride} & ${INVITE.groom}.\nName: \nNumber of people coming: `
+  )}`;
 
 /* ---------- hooks ---------- */
 function useInView() {
@@ -241,9 +263,85 @@ function Chandelier() {
   );
 }
 
-function Photo({ src, alt, label = "Your photo here", className = "" }) {
+/* A leafy botanical sprig drawn as fine line art. Mirror it with CSS for the other side. */
+const bez = (t) => {
+  const u = 1 - t;
+  const P = [[60, 216], [52, 160], [70, 100], [58, 14]];
+  return [
+    u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0],
+    u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1],
+  ];
+};
+const SPRIG_LEAVES = Array.from({ length: 8 }, (_, i) => {
+  const t = 0.1 + i * 0.115;
+  const [x, y] = bez(t);
+  return { x, y, side: i % 2 ? 1 : -1, s: 1.05 - i * 0.07 };
+});
+
+function Sprig({ className = "" }) {
+  return (
+    <svg className={`sprig ${className}`} viewBox="0 0 120 220" aria-hidden="true">
+      <path d="M60 216C52 160 70 100 58 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      {SPRIG_LEAVES.map((l, i) => (
+        <g key={i} transform={`translate(${l.x} ${l.y}) scale(${l.side * l.s} ${l.s}) rotate(-38)`}>
+          <path d="M0 0C10 -13 30 -13 40 0C30 13 10 13 0 0Z" fill="currentColor" fillOpacity=".24" stroke="currentColor" strokeWidth=".9" />
+          <path d="M2 0H34" stroke="currentColor" strokeWidth=".6" strokeOpacity=".7" />
+        </g>
+      ))}
+      <path d="M58 14C50 8 52 0 58 -2C64 0 66 8 58 14Z" transform="translate(0 4)" fill="currentColor" fillOpacity=".3" stroke="currentColor" strokeWidth=".9" />
+      <circle cx="40" cy="38" r="2.4" fill="currentColor" />
+      <circle cx="78" cy="62" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* Tiny twinkling four-point stars scattered around the hero text */
+const SPARKS = [
+  { l: "7%", t: "4%", s: 12, d: 0 },
+  { l: "90%", t: "10%", s: 9, d: 1.1 },
+  { l: "16%", t: "38%", s: 8, d: 2 },
+  { l: "86%", t: "44%", s: 12, d: .6 },
+  { l: "5%", t: "70%", s: 9, d: 1.6 },
+  { l: "93%", t: "76%", s: 8, d: 2.4 },
+  { l: "50%", t: "-2%", s: 8, d: 1.4 },
+];
+function Sparkles() {
+  return (
+    <>
+      {SPARKS.map((p, i) => (
+        <svg
+          key={i}
+          className="spark"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          style={{ left: p.l, top: p.t, width: p.s, height: p.s, "--d": `${p.d}s` }}
+        >
+          <path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z" fill="currentColor" />
+        </svg>
+      ))}
+    </>
+  );
+}
+
+function Divider() {
+  return (
+    <div className="divider" aria-hidden="true">
+      <i />
+      <span className="deco tiny"><Flower kind="flower" /></span>
+      <i />
+    </div>
+  );
+}
+
+function Photo({ src, alt, label = "Your photo here", className = "", focus }) {
   return src ? (
-    <img className={`photo ${className}`} src={src} alt={alt} loading="lazy" />
+    <img
+      className={`photo ${className}`}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      style={focus ? { objectPosition: focus } : undefined}
+    />
   ) : (
     <div className={`photo ph ${className}`} role="img" aria-label={alt}>
       <span>{label}</span>
@@ -252,10 +350,11 @@ function Photo({ src, alt, label = "Your photo here", className = "" }) {
 }
 
 /* Full-width coloured band with a centred, animated container inside */
-function Section({ id, tone = "white", className = "", children }) {
+function Section({ id, tone = "white", className = "", bgPhoto, children }) {
   const [ref, seen] = useInView();
   return (
-    <section id={id} className={`band ${tone}`}>
+    <section id={id} className={`band ${tone} ${bgPhoto ? "has-photo" : ""}`}>
+      {bgPhoto && <div className="band-photo" style={{ backgroundImage: `url(${bgPhoto})` }} aria-hidden="true" />}
       <div ref={ref} className={`sec ${className} ${seen ? "is-seen" : ""}`}>
         {children}
       </div>
@@ -311,6 +410,57 @@ function EventCard({ ev }) {
   );
 }
 
+function Hero() {
+  return (
+    <header className="hero">
+      <div className="hero-photo">
+        {PHOTOS.hero ? (
+          <img
+            className="hero-img"
+            src={PHOTOS.hero}
+            alt={COUPLE_ALT}
+            style={{ "--focus": PHOTOS.heroFocus }}
+            fetchPriority="high"
+            decoding="async"
+          />
+        ) : (
+          <div className="hero-ph" />
+        )}
+        {/* soft white blur that melts the photo into the page */}
+        <div className="hero-fog" />
+      </div>
+
+      <div className="hero-top">
+        <span className="ring">{INVITE.monogram}</span>
+      </div>
+
+      <div className="hero-copy">
+        <Sparkles />
+        <p className="hero-kicker">
+          <i className="rule" />
+          The wedding of
+          <i className="rule" />
+        </p>
+
+        <div className="names-wrap">
+          <Sprig className="left" />
+          <Sprig className="right" />
+          <h1>
+            {INVITE.bride}
+            <span className="amp">&amp;</span>
+            {INVITE.groom}
+          </h1>
+        </div>
+
+        <Divider />
+        <p className="hero-date">{INVITE.dateRange}</p>
+        <p className="hero-tags">{INVITE.hashtags.join("  ")}</p>
+        <Countdown />
+      </div>
+    </header>
+  );
+}
+
 function Invitation({ stage }) {
   const pageRef = useRef(null);
   useScrollVar(pageRef);
@@ -326,27 +476,7 @@ function Invitation({ stage }) {
 
   return (
     <main ref={pageRef} className={`page is-${stage}`} aria-hidden={locked}>
-      {/* HERO */}
-      <header className="hero">
-        <div className="hero-media">
-          <Photo src={PHOTOS.hero} alt={COUPLE_ALT} label="Hero photo of the couple" />
-        </div>
-        <div className="hero-shade" />
-        <div className="hero-copy">
-          <p className="hero-kicker">The wedding of</p>
-          <h1>
-            {INVITE.bride}
-            <span className="amp">&amp;</span>
-            {INVITE.groom}
-          </h1>
-          <p className="hero-date">{INVITE.dateRange}</p>
-          <p className="hero-tags">{INVITE.hashtags.join("  ")}</p>
-          <Countdown />
-        </div>
-        <a className="scroll-cue" href="#invitation" aria-label="Scroll to the invitation">
-          <span />
-        </a>
-      </header>
+      <Hero />
 
       {/* THE INVITATION */}
       <Section id="invitation" tone="cream">
@@ -364,11 +494,14 @@ function Invitation({ stage }) {
         </Frame>
       </Section>
 
-      {/* COUPLE PHOTOS + WELCOME */}
+      {/* COUPLE PHOTO + WELCOME */}
       <Section id="couple" tone="white" className="couple">
-        <div className="collage">
-          <Photo src={PHOTOS.couple[0]} alt={COUPLE_ALT} className="c1" />
-          <Photo src={PHOTOS.couple[1]} alt={COUPLE_ALT} className="c2" />
+        <div className="arch-wrap">
+          <div className="arch">
+            <Photo src={PHOTOS.couple} alt={COUPLE_ALT} focus={PHOTOS.coupleFocus} />
+          </div>
+          <Sprig className="arch-l" />
+          <Sprig className="arch-r" />
         </div>
         <div className="couple-copy">
           <span className="deco"><Flower kind="flower" /></span>
@@ -388,21 +521,11 @@ function Invitation({ stage }) {
       </Section>
 
       {/* DRESS CODE */}
-      <Section id="dress" tone="coffee" className="dress">
+      <Section id="dress" tone="coffee" className="dress" bgPhoto={PHOTOS.dressBackdrop}>
         <span className="deco light"><Flower kind="flower" /></span>
         <h2 className="title">Dress code</h2>
         <p className="lede">{INVITE.dressCode}</p>
       </Section>
-
-      {/* GALLERY */}
-      {/* <Section id="gallery" tone="white" className="wide">
-        <h2 className="title">Moments</h2>
-        <div className="gallery" tabIndex={0} aria-label="Photo gallery, scroll sideways">
-          {PHOTOS.gallery.map((src, i) => (
-            <Photo key={i} src={src} alt={COUPLE_ALT} label={`Photo ${i + 1}`} />
-          ))}
-        </div>
-      </Section> */}
 
       {/* RSVP */}
       <Section id="rsvp" tone="cream">
@@ -415,7 +538,10 @@ function Invitation({ stage }) {
                 <span className="eyebrow">{c.side}</span>
                 <strong>{c.name}</strong>
                 <a className="phone" href={`tel:${c.phone.replace(/\s+/g, "")}`}>{c.phone}</a>
-                <a className="btn" href={`tel:${c.phone.replace(/\s+/g, "")}`}>Call</a>
+                <div className="contact-actions">
+                  <a className="btn" href={`tel:${c.phone.replace(/\s+/g, "")}`}>Call</a>
+                  <a className="btn ghost" href={waLink(c)} target="_blank" rel="noreferrer">WhatsApp</a>
+                </div>
               </li>
             ))}
           </ul>
@@ -424,7 +550,7 @@ function Invitation({ stage }) {
 
       {/* CLOSING */}
       <footer className="closing">
-        <Photo src={PHOTOS.closing} alt={COUPLE_ALT} label={INVITE.monogram} className="round big" />
+        <Photo src={PHOTOS.closing} alt={COUPLE_ALT} focus={PHOTOS.closingFocus} label={INVITE.monogram} className="round big" />
         <h2>{INVITE.bride} &amp; {INVITE.groom}</h2>
         <p>{INVITE.dateRange}</p>
         <p className="tags">{INVITE.hashtags.join("  ")}</p>
@@ -560,13 +686,27 @@ export default function App() {
     };
   }, []);
 
+  /* Always start at the very top (the hero), never wherever the browser remembers.
+     - stop the browser restoring the old scroll position after a refresh
+     - drop any #hash from the address so it can't jump to a section */
   useEffect(() => {
-    document.body.style.overflow = stage === "revealed" ? "" : "hidden";
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  // pin to the top while the envelope is showing, and again the moment it opens
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const lock = stage === "revealed" ? "" : "hidden";
+    document.documentElement.style.overflow = lock;
+    document.body.style.overflow = lock;
   }, [stage]);
 
   return (
     <>
-      {/* The invitation is mounted underneath so the hero photo is revealed as the envelope fades */}
+      {/* The invitation is mounted underneath so the hero is revealed as the envelope fades */}
       <Invitation stage={stage} />
 
       {bloom !== null && <Bloom base={bloom} />}
