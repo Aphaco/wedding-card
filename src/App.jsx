@@ -14,7 +14,7 @@ const INVITE = {
 
   familiesIntro: "Together with the families of",
   brideFamilies: ["AJIKOBI", "SALAWE DAWODU"],
-  groomFamilies: ["SOROGO"],
+  groomFamilies: ["SOROGHO"],
   inviteLine: "cordially invite you to celebrate the union of their children,",
 
   dateRange: "22, 23 & 24 January 2027",
