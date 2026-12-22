@@ -10,7 +10,7 @@ const INVITE = {
   brideFull: "HAWAWU BELLO",
   groomFull: "ABDUL RAZAK ADAMU",
   monogram: "H&A",
-  hashtags: ["#HALoveStory", "#H&ALoveStory"],
+  hashtags: ["", "#H&ALoveStory"],
 
   familiesIntro: "Together with the families of",
   brideFamilies: ["AJIKOBI", "SALAWE DAWODU"],
@@ -40,7 +40,9 @@ const INVITE = {
       date: "23 January 2027",
       venue: "Grandmother's residence",
       area: "Abavana, Newtown",
-      times: [],
+      times: [
+        { label: "Reception", at: "2:00 pm" },
+      ],
       cal: [{ name: "Yoruba Traditional Engagement (Igbeyawo)", start: "2027-01-23T00:00:00", allDay: true }],
     },
     {
