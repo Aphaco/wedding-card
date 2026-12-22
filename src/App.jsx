@@ -525,7 +525,7 @@ export default function App() {
               <span className="l-mono">{INVITE.monogram}</span>
               <span className="l-line">You are invited</span>
               <span className="l-names">{INVITE.bride} &amp; {INVITE.groom}</span>
-              <span className="l-date">{INVITE.dateRange}</span>
+            
             </span>
 
             <span className="env-front" />
