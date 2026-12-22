@@ -29,6 +29,7 @@ const INVITE = {
       date: "22 January 2027",
       venue: "Grandmother's residence",
       area: "Abavana, Newtown",
+      map: "31 Ayikushi St",
       times: [],
       cal: [{ name: "Sàlẹ̀lẹ̀", start: "2027-01-22T00:00:00", allDay: true }],
     },
@@ -40,6 +41,7 @@ const INVITE = {
       date: "23 January 2027",
       venue: "Grandmother's residence",
       area: "Abavana, Newtown",
+      map: "31 Ayikushi St",
       times: [
         { label: "Reception", at: "2:00 pm" },
       ],
@@ -255,7 +257,7 @@ function EventBlock({ ev }) {
         {ev.area}
       </p>
       <div className="actions">
-        <a className="btn" href={mapsLink(`${ev.venue}, ${ev.area}`)} target="_blank" rel="noreferrer">
+        <a className="btn" href={mapsLink(ev.map || `${ev.venue}, ${ev.area}`)} target="_blank" rel="noreferrer">
           Directions
         </a>
         <button className="btn ghost" onClick={() => downloadIcs(ev)}>
