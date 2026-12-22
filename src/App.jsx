@@ -523,7 +523,7 @@ export default function App() {
             {/* the letter inside */}
             <span className="env-letter">
               <span className="l-mono">{INVITE.monogram}</span>
-              <span className="l-line">You are invited</span>
+              <span className="l-line">You are invited to the wedding of</span>
               <span className="l-names">{INVITE.bride} &amp; {INVITE.groom}</span>
             
             </span>
