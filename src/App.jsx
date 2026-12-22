@@ -342,7 +342,7 @@ function Invitation({ stage }) {
         {/* FIRST SCREEN */}
         <header className="hero">
           <div className="hero-copy">
-            <p className="eyebrow">You are invited</p>
+          <span className="l-mono-top">{INVITE.monogram}</span>
             <h1 className="names">
               <span className="foil">{INVITE.bride}</span>
               <span className="amp">&amp;</span>

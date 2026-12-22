@@ -125,6 +125,17 @@ h1, h2, h3, p { overflow-wrap: break-word; }
   background: var(--coffee); color: #fff;
   font-family: var(--script); font-size: calc(var(--w) * .042);
 }
+.l-mono-top {
+  display: grid; place-items: center;
+  width: calc(var(--w) * .115); aspect-ratio: 1; border-radius: 50%;
+  padding:1.12rem;margin-top:-3rem;
+  background: linear-gradient(105deg, #d9ab6c 0%, #fff1d2 30%, #e2b97e 52%, #fff6e2 72%, #cf9d5f 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 3px 12px rgba(30, 18, 10, .7));
+  font-family: var(--script); font-size:1.9rem;
+}
 .l-line { font-weight: 500; font-size: calc(var(--w) * .027); letter-spacing: .2em; text-transform: uppercase; }
 .l-names { font-family: var(--script); font-size: calc(var(--w) * .088); line-height: 1; color: var(--coffee); }
 .l-date { font-size: calc(var(--w) * .026); letter-spacing: .06em; color: var(--coffee-deep); }
