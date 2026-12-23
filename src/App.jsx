@@ -10,7 +10,7 @@ const INVITE = {
   brideFull: "HAWAWU BELLO",
   groomFull: "ABDUL RAZAK ADAMU",
   monogram: "H&A",
-  hashtags: ["", "#H&ALoveStory"],
+  hashtags: ["", "#H&ALoveStory27"],
 
   familiesIntro: "Together with the families of",
   brideFamilies: ["AJIKOBI", "SALAWE DAWODU"],
